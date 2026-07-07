@@ -6,7 +6,10 @@ validation discipline as its siblings
 ([economic-dispatch](https://github.com/JWilksBooth/economic-dispatch),
 [dcopf-grid-verifiers](https://github.com/JWilksBooth/dcopf-grid-verifiers),
 [multiperiod-dispatch](https://github.com/JWilksBooth/multiperiod-dispatch),
-[n1-contingency-dispatch](https://github.com/JWilksBooth/n1-contingency-dispatch)).
+[n1-contingency-dispatch](https://github.com/JWilksBooth/n1-contingency-dispatch)),
+and the parallel robotics vertical built the same way
+([robot-cycle-time](https://github.com/JWilksBooth/robot-cycle-time),
+[bimanual-chore-scheduling](https://github.com/JWilksBooth/bimanual-chore-scheduling)).
 The vertical's primal environments ask *what should run*; this one asks
 *what is it worth, and where*. Given a congested lossless DC network (buses,
 **directed** lines with reactances and MW flow limits, generators with offer
@@ -60,7 +63,7 @@ and no more:
   values only, with no dual convention to inherit a sign bug from.
 
 **Honest independence framing.** The two LP legs share the same scipy/HiGHS
-solver core (exactly as the v3 sibling dcopf-grid-verifiers shares its solver
+solver core (exactly as the dcopf-grid-verifiers sibling shares its solver
 across its two modeling paths), so a dual-extraction quirk could in principle
 hit both identically — the finite-difference certificate is the leg that
 cannot, because it never touches a dual. This environment therefore claims
