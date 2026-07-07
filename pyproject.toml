@@ -1,0 +1,34 @@
+[project]
+name = "nodal-pricing-lmp"
+version = "0.1.0"
+description = "Locational marginal pricing (LMP) dual-space RL environment: given a congested lossless DC network, the model must produce the economic readout of the optimal dispatch — nodal LMPs, the energy/congestion decomposition against a pinned reference bus, the binding-line set, and signed line shadow prices. Ground truth is two independently formulated LPs (B-theta angle space vs PTDF injection space) solved by scipy/HiGHS and cross-checked by a solver-agnostic finite-difference value-function certificate. Redundant KKT fields are hard-gated so laundered prices fail; out-of-band (counterflow) buses priced outside the offer band are the unfakeable case."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "JWilksBooth" }]
+license = { text = "MIT" }
+keywords = [
+    "reinforcement-learning", "rl-environment", "verifiers", "power-systems",
+    "energy", "locational-marginal-pricing", "lmp", "optimal-power-flow",
+    "duality", "verifiable-rewards",
+]
+tags = ["single-turn", "energy", "power-systems", "optimization", "train", "eval"]
+# scipy-only: the PTDF cross-check leg and the finite-difference certificate
+# both run on scipy/HiGHS alone, so there is NO [validate] extra to install —
+# the whole two-leg cross-check reproduces with the base dependencies. That is
+# a deliberate selling point (contrast the dcopf sibling's pandapower extra);
+# see CALIBRATION.md (decision record 2).
+dependencies = ["numpy", "scipy>=1.9", "verifiers>=0.1.14", "datasets"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build]
+include = ["nodal_pricing_lmp.py", "pyproject.toml"]
+
+[tool.hatch.build.targets.wheel]
+include = ["nodal_pricing_lmp.py"]
+
+[tool.verifiers.eval]
+num_examples = 50
+rollouts_per_example = 1
