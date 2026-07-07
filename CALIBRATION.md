@@ -166,6 +166,24 @@ spec record it says so.
   inside the LP budget, and the spike's ~zero rank-certificate rejects show the
   geometry is rare.
 
+- **DR-F — frontier probe run; no re-tier triggered; binding-gate is the
+  discriminator.** The pre-committed protocol (SPEC §2) said: run a frontier
+  probe, and if Opus clears 0.9 on the multi-binding subset, re-tier harder
+  (more buses / three binding lines). Result (Opus 4.8, 30 examples, 16k
+  tokens, 2026-07-06): mean 0.267 overall; **15/30 truncated** (Opus solves
+  the DC power flow by hand and exhausts the budget — output mean 10.1k
+  tokens); on the 15 completed rollouts mean 0.535 with a real 0.21→1.0
+  spread (6 exact / 6 right-structure-wrong-binding at 0.21 / 3 consistent-
+  but-wrong at 0.25). Opus does **not** clear 0.9 on any subset, so **no
+  re-tier**. The probe's second finding governs `K`: the binding-set-
+  correctness gate (DR-A) is the dominant discriminator — when Opus gets the
+  binding set right it gets the prices right too, so `K_LMP`/`K_MU` are barely
+  exercised and stay at their analytically-pinned values (ln 2 / 5.0). A
+  denser `K` sweep would only move the correct-binding-imperfect-price
+  regime, which the frontier rarely reaches. Reproduce: the harness in the
+  README `vf-eval` line; the 15/30 truncation says a cleaner published
+  baseline would use a higher token budget, noted for any re-baseline.
+
 ### Spec decision records (SPEC v2 §14, carried)
 
 1. **IPM dual-comparison detector demoted** — scipy exposes no crossover

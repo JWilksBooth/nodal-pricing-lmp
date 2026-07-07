@@ -223,12 +223,42 @@ deliberately oversampled relative to a real N-1-planned grid — a realistic
 sample would be mostly trivial uncongested instances and would not exercise
 the skill.
 
-**Calibration status.** The reward decay constants `K_LMP` (= ln 2) and
-`K_MU` (= 5.0) are provisional: they are pinned analytically to the published
-ladder rows (right-structure / ±\$5 answers land ~0.5; the all-zeros and
-epsilon-μ hedge rows), and a mid-build frontier probe — designed but **not yet
-run** — will finalize them against measured frontier behavior. They are stated
-here as provisional rather than presented as swept.
+## Baseline
+
+Opus 4.8, 30 examples, `--max-tokens 16000` (reproduce with the `vf-eval`
+line above):
+
+| Metric | Value |
+|---|---|
+| Mean reward (all 30) | 0.267 |
+| Truncated at 16k tokens | **15 / 30** (mean output 10.1k tokens) |
+| Mean reward on the 15 **completed** rollouts | **0.535** |
+| — exact (1.0) | 6 / 15 |
+| — right structure, wrong binding set (0.21) | 6 / 15 |
+| — consistent but wrong (0.25) | 3 / 15 |
+
+Read honestly: this environment is **hard**, and it discriminates. On the
+rollouts Opus finishes, it lands across a real 0.21→1.0 spread — it parses and
+stays KKT-consistent (format + consistency credit) but on 40% of completed
+instances misidentifies the binding constraint set, so the binding-gated price
+credit correctly stays shut. That is the measured skill: identifying which
+lines bind is the hard part, and even a frontier model gets it wrong often.
+The dominant failure, though, is **truncation** — half the rollouts exhaust
+16k tokens because Opus solves the DC power flow by hand (iterating bus
+angles) instead of reasoning about the dual directly; a token-efficient
+LMP-theory approach fits comfortably. Higher token budgets would lift the
+completion rate; the number above is at the published 16k. Opus does not clear
+0.9 on the multi-binding subset, so the environment is not frontier-saturated.
+
+**Calibration status.** A frontier probe (Opus 4.8, above) was run. It shows
+the **binding-set-correctness gate is the dominant discriminator**, not the
+price-decay curve: when the binding set is right the prices are essentially
+right too (credit ~1.0), and when it is wrong the price gate is shut — so the
+reward decay constants `K_LMP` (= ln 2) and `K_MU` (= 5.0) are barely
+exercised and stay at their analytically-pinned values (right-structure / ±\$5
+answers land ~0.5; the all-zeros and epsilon-μ hedge rows). A denser sweep of
+`K` would only matter for the correct-binding-imperfect-price regime, which
+the frontier rarely reaches; documented here rather than over-tuned.
 
 ## Roadmap
 
